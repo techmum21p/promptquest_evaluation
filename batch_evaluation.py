@@ -27,8 +27,8 @@ import warnings
 warnings.filterwarnings('ignore')
 
 # Import our custom modules
-from learning_metrics import LearningMetrics
-from gaming_detection import GamingDetector
+from learning_metrics_framework.learning_metrics import LearningMetrics
+from gaming_detection_framework.gaming_detection import GamingDetector
 
 
 class BatchUserEvaluator:
@@ -40,7 +40,7 @@ class BatchUserEvaluator:
     gaming detection.
     """
     
-    def __init__(self, input_file: str, output_dir: str = '/mnt/user-data/outputs'):
+    def __init__(self, input_file: str, output_dir: str = './outputs'):
         """
         Initialize batch evaluator.
         
@@ -57,7 +57,34 @@ class BatchUserEvaluator:
         print(f"LOADING DATA: {input_file}")
         print(f"{'='*80}\n")
         
-        self.df = pd.read_csv(input_file)
+        import csv
+        with open(input_file, 'r', newline='') as f:
+            reader = csv.reader(f)
+            header = next(reader)
+            expected = len(header)
+            rows = []
+            for row in reader:
+                if len(row) == expected:
+                    rows.append(row)
+                elif len(row) > expected:
+                    # Rows with unescaped quotes in text fields get split into
+                    # extra columns. Fields 0-10 (IDs + scores) and the last
+                    # field (Timestamp) are always correct. Merge the extra
+                    # middle fields back into the 3 text columns.
+                    fixed = row[:11]
+                    fixed.append(row[11])       # Feedback
+                    fixed.append(row[12])       # Strengths
+                    # Join remaining text fragments as Improvements
+                    fixed.append(','.join(row[13:-1]))
+                    fixed.append(row[-1])       # Timestamp
+                    rows.append(fixed)
+        self.df = pd.DataFrame(rows, columns=header)
+        # Convert numeric columns (csv.reader returns all strings)
+        score_cols = ['Total Score', 'Clarity Score', 'Specificity Score',
+                      'Structure Score', 'Task Alignment Score']
+        for col in score_cols:
+            if col in self.df.columns:
+                self.df[col] = pd.to_numeric(self.df[col], errors='coerce')
         self.df['Timestamp'] = pd.to_datetime(self.df['Timestamp'])
         
         # Validate required columns
@@ -203,7 +230,7 @@ class BatchUserEvaluator:
         if evaluation.get('is_gaming', False):
             labels['overall_status'] = '🚨 FLAGGED - Gaming Detected'
             labels['priority'] = 'CRITICAL'
-        elif evaluation.get('gaming_score', 0) >= 30:
+        elif (evaluation.get('gaming_score') or 0) >= 30:
             labels['overall_status'] = '⚠️ SUSPICIOUS - Monitor'
             labels['priority'] = 'HIGH'
         elif evaluation.get('learning_composite_score', 0) >= 80:
@@ -261,7 +288,7 @@ class BatchUserEvaluator:
         # Recommendation
         if evaluation.get('is_gaming', False):
             labels['recommendation'] = 'IMMEDIATE: Suspend account, flag for review'
-        elif evaluation.get('gaming_score', 0) >= 30:
+        elif (evaluation.get('gaming_score') or 0) >= 30:
             labels['recommendation'] = 'MONITOR: Watch for continued suspicious behavior'
         elif evaluation.get('learning_composite_score', 0) >= 80:
             labels['recommendation'] = 'RECOGNIZE: Highlight as top performer, offer mentorship role'
@@ -271,7 +298,7 @@ class BatchUserEvaluator:
             labels['recommendation'] = 'CONTINUE: Normal progression, no action needed'
         
         # Risk Level
-        gaming_score = evaluation.get('gaming_score', 0)
+        gaming_score = evaluation.get('gaming_score') or 0
         if gaming_score >= 70:
             labels['risk_level'] = 'CRITICAL'
         elif gaming_score >= 50:
@@ -483,7 +510,7 @@ class BatchUserEvaluator:
         ax1 = fig.add_subplot(gs[0, 0])
         scores = [
             evaluation.get('learning_composite_score', 0),
-            evaluation.get('gaming_score', 0)
+            evaluation.get('gaming_score') or 0
         ]
         colors = ['#2ecc71', '#e74c3c']
         labels = ['Learning\nScore', 'Gaming\nScore']
@@ -609,7 +636,7 @@ Last Attempt:       {str(evaluation.get('date_last_attempt', 'N/A'))[:10]:<20}  
 
 GAMING DETECTION                           LABELS & CLASSIFICATIONS            RECOMMENDATION
 ────────────────────────────────────────   ─────────────────────────────────   ──────────────────────────────────
-Gaming Score:       {evaluation.get('gaming_score', 0):<15.1f}/100   Overall Status:     {evaluation.get('overall_status', 'Unknown'):<25}   {evaluation.get('recommendation', 'N/A')}
+Gaming Score:       {(evaluation.get('gaming_score') or 0):<15.1f}/100   Overall Status:     {evaluation.get('overall_status', 'Unknown'):<25}   {evaluation.get('recommendation', 'N/A')}
 Verdict:            {evaluation.get('gaming_verdict', 'N/A'):<25}   Performance:        {evaluation.get('performance_category', 'N/A'):<25}
 Confidence:         {evaluation.get('gaming_confidence', 'N/A'):<25}   Engagement:         {evaluation.get('engagement_level', 'N/A'):<25}
 Signals Detected:   {evaluation.get('gaming_signals_detected', 0)}/7{''.ljust(18)}   Risk Level:         {evaluation.get('risk_level', 'N/A'):<25}
@@ -672,7 +699,7 @@ Is Gaming:          {"YES - FLAGGED" if evaluation.get('is_gaming', False) else 
                     continue
                 
                 # Get or compute evaluation
-                if results_df is not None and ldap_id in results_df['ldap_id'].values:
+                if results_df is not None and 'ldap_id' in results_df.columns and ldap_id in results_df['ldap_id'].values:
                     evaluation = results_df[results_df['ldap_id'] == ldap_id].iloc[0].to_dict()
                 else:
                     evaluation = self.evaluate_single_user(ldap_id)
@@ -789,8 +816,8 @@ def main():
     )
     parser.add_argument(
         '--output-dir',
-        default='/mnt/user-data/outputs',
-        help='Output directory (default: /mnt/user-data/outputs)'
+        default='./outputs',
+        help='Output directory (default: ./outputs)'
     )
     parser.add_argument(
         '--quiet', '-q',

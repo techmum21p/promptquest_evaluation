@@ -89,13 +89,13 @@ class GamingDetector:
         - Median time between attempts < 30 seconds
         """
         # Calculate attempts per hour
-        self.df['datetime_hour'] = self.df['Timestamp'].dt.floor('H')
+        self.df['datetime_hour'] = self.df['Timestamp'].dt.floor('h')
         hourly_attempts = self.df.groupby('datetime_hour').size()
         max_attempts_hour = hourly_attempts.max()
         avg_attempts_hour = hourly_attempts.mean()
         
         # Same-second submissions
-        same_second_groups = self.df.groupby([self.df['Timestamp'].dt.floor('S')]).size()
+        same_second_groups = self.df.groupby([self.df['Timestamp'].dt.floor('s')]).size()
         same_second_submissions = (same_second_groups > 1).sum()
         max_same_second = same_second_groups.max()
         

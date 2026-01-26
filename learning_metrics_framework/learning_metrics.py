@@ -79,12 +79,20 @@ class LearningMetrics:
         
         # Alternatively, assign based on chronological progression
         # (earlier attempts are easier, later are harder)
-        self.df['chronological_difficulty'] = pd.qcut(
-            self.df['Attempt_Number'], 
-            q=4, 
-            labels=[1, 2, 3, 4],
-            duplicates='drop'
-        )
+        try:
+            self.df['chronological_difficulty'] = pd.qcut(
+                self.df['Attempt_Number'],
+                q=4,
+                labels=[1, 2, 3, 4],
+                duplicates='drop'
+            )
+        except ValueError:
+            # Fewer unique values than bins; assign bins without labels then map
+            self.df['chronological_difficulty'] = pd.qcut(
+                self.df['Attempt_Number'],
+                q=min(4, self.df['Attempt_Number'].nunique()),
+                duplicates='drop'
+            ).cat.codes + 1
     
     def calculate_learning_velocity(self, window_size: int = 10) -> pd.Series:
         """
