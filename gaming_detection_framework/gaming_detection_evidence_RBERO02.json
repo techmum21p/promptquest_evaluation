@@ -1,0 +1,157 @@
+{
+  "user_id": "RBERO02",
+  "analysis_date": "2026-01-25T15:22:46.792451",
+  "total_attempts": 295,
+  "date_range": {
+    "start": "2026-01-05 22:52:08.259230",
+    "end": "2026-01-19 05:20:59.492850",
+    "days_active": 6
+  },
+  "signals": {
+    "1_superhuman_submission_rate": {
+      "is_suspicious": true,
+      "severity": "CRITICAL",
+      "max_attempts_per_hour": 107,
+      "avg_attempts_per_hour": 18.4375,
+      "median_seconds_between": 25.355109,
+      "same_second_submissions": 1,
+      "max_same_second": 3,
+      "fast_bursts_under_10sec": 17,
+      "human_benchmark": {
+        "typical_attempts_per_hour": "5-10",
+        "typical_seconds_between": "60-300",
+        "expected_same_second": "0-1"
+      }
+    },
+    "2_identical_prompt_spam": {
+      "is_suspicious": true,
+      "severity": "CRITICAL",
+      "max_repetitions": 261,
+      "num_unique_prompts": 35,
+      "total_attempts": 295,
+      "repetition_rate": 88.47457627118645,
+      "repeated_prompt_sample": "Act as a Senior Project Lead. Draft a critical, executive-level internal communication to senior leadership regarding the current status and recommended path forward for Project Nova. Please consolida...",
+      "human_benchmark": {
+        "typical_max_repetitions": "1-3",
+        "expected_behavior": "Iterative refinement with variations"
+      }
+    },
+    "3_unnatural_learning_curve": {
+      "is_suspicious": true,
+      "severity": "MODERATE",
+      "early_mean_score": 144.35593220338984,
+      "late_mean_score": 198.4406779661017,
+      "total_improvement": 54.08474576271186,
+      "sudden_jumps": [
+        {
+          "attempt": 44,
+          "jump": 50.80000000000001,
+          "from": 149.2,
+          "to": 200.0
+        }
+      ],
+      "learning_thirds": {
+        "first_third": 166.33333333333334,
+        "second_third": 197.46938775510205,
+        "third_third": 198.77551020408163,
+        "gain_1_to_2": 31.136054421768705,
+        "gain_2_to_3": 1.306122448979579
+      },
+      "unnatural_acceleration": false,
+      "human_benchmark": {
+        "expected_pattern": "Gradual improvement with diminishing returns",
+        "natural_curve": "Power law: steep early gains, flattening later"
+      }
+    },
+    "4_excessive_consistency": {
+      "is_suspicious": true,
+      "severity": "HIGH",
+      "score_std_dev": 2.138089935299395,
+      "score_mean": 198.4,
+      "consistency_score": 98.9309550323503,
+      "coefficient_of_variation": 1.0776662980339693,
+      "perfect_score_rate": 52.0,
+      "near_perfect_rate": 92.0,
+      "recent_window_size": 50,
+      "human_benchmark": {
+        "typical_std_dev": "10-30",
+        "typical_perfect_rate": "0-30%",
+        "expected_consistency": "60-85"
+      }
+    },
+    "5_activity_timing_patterns": {
+      "is_suspicious": true,
+      "severity": "MODERATE",
+      "off_hours_rate": 79.66101694915254,
+      "peak_activity_hour": 5,
+      "most_common_interval_sec": 21.0,
+      "regular_interval_rate": 7.8231292517006805,
+      "weekend_to_weekday_ratio": 0.0,
+      "human_benchmark": {
+        "typical_off_hours_rate": "0-10%",
+        "typical_interval_variation": "High variance (30-300+ seconds)",
+        "expected_weekend_ratio": "0.1-0.3 (less weekend activity)"
+      }
+    },
+    "6_score_exploitation": {
+      "is_suspicious": false,
+      "severity": "MODERATE",
+      "num_exploited_scenarios": 0,
+      "exploited_scenarios": {},
+      "total_scenarios": 292,
+      "human_benchmark": {
+        "expected_behavior": "Score variance across attempts as user experiments",
+        "natural_std_dev": ">5 even on mastered scenarios"
+      }
+    },
+    "7_statistical_outlier": {
+      "is_suspicious": false,
+      "severity": "MODERATE",
+      "z_scores": {
+        "perfect_score_rate": 2.259887005649718,
+        "score_std": 0.8377264793393799,
+        "attempts_per_day": 3.4166666666666665,
+        "median_time_between": -1.288707425
+      },
+      "outlier_metrics": [
+        "attempts_per_day"
+      ],
+      "user_metrics": {
+        "perfect_score_rate": 0.5389830508474577,
+        "score_std": 28.3772647933938,
+        "attempts_per_day": 49.166666666666664,
+        "median_time_between": 25.355109
+      },
+      "expected_norms": {
+        "perfect_score_rate": {
+          "mean": 0.2,
+          "std": 0.15
+        },
+        "score_std": {
+          "mean": 20,
+          "std": 10
+        },
+        "attempts_per_day": {
+          "mean": 15,
+          "std": 10
+        },
+        "median_time_between": {
+          "mean": 180,
+          "std": 120
+        }
+      }
+    }
+  },
+  "gaming_score": 125.0,
+  "max_possible_score": 155.0,
+  "gaming_score_normalized": 80.64516129032258,
+  "detected_signals": [
+    "Superhuman Submission Rate",
+    "Identical Prompt Spam",
+    "Unnatural Learning Curve",
+    "Excessive Consistency",
+    "Suspicious Timing Patterns"
+  ],
+  "verdict": "CONFIRMED GAMING - Ban/Flag Immediately",
+  "confidence": "VERY HIGH (5+ signals detected)"
+}

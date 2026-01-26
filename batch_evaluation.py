@@ -450,6 +450,259 @@ class BatchUserEvaluator:
         
         return summary
     
+    def generate_user_visualization(self, ldap_id: str, 
+                                    user_data: pd.DataFrame,
+                                    evaluation: dict,
+                                    save_path: str = None) -> str:
+        """
+        Generate comprehensive visualization for a single user.
+        
+        Args:
+            ldap_id: User's LDAP ID
+            user_data: DataFrame with user's attempt data
+            evaluation: Dict with evaluation results
+            save_path: Optional path to save image
+            
+        Returns:
+            Path to saved visualization
+        """
+        import matplotlib.pyplot as plt
+        import seaborn as sns
+        
+        if save_path is None:
+            save_path = self.output_dir / f'{ldap_id}_visualization.png'
+        
+        # Set style
+        sns.set_style("whitegrid")
+        
+        # Create figure
+        fig = plt.figure(figsize=(20, 12))
+        gs = fig.add_gridspec(3, 4, hspace=0.35, wspace=0.3)
+        
+        # 1. Learning & Gaming Scores Gauge
+        ax1 = fig.add_subplot(gs[0, 0])
+        scores = [
+            evaluation.get('learning_composite_score', 0),
+            evaluation.get('gaming_score', 0)
+        ]
+        colors = ['#2ecc71', '#e74c3c']
+        labels = ['Learning\nScore', 'Gaming\nScore']
+        bars = ax1.barh(labels, scores, color=colors, alpha=0.7, edgecolor='black')
+        ax1.set_xlim(0, 100)
+        ax1.set_xlabel('Score (0-100)', fontweight='bold', fontsize=10)
+        ax1.set_title(f'Overall Scores - {ldap_id}', fontweight='bold', fontsize=12)
+        for bar, score in zip(bars, scores):
+            ax1.text(score + 2, bar.get_y() + bar.get_height()/2, 
+                    f'{score:.1f}', va='center', fontweight='bold')
+        ax1.axvline(x=50, color='orange', linestyle='--', alpha=0.5)
+        
+        # 2. Score Progression
+        ax2 = fig.add_subplot(gs[0, 1:3])
+        ax2.plot(range(1, len(user_data)+1), user_data['Total Score'], 
+                linewidth=2, alpha=0.7, color='#3498db')
+        ax2.scatter(range(1, len(user_data)+1), user_data['Total Score'], 
+                   c=user_data['Total Score'], cmap='RdYlGn', s=30, alpha=0.7, vmin=0, vmax=200)
+        ax2.set_xlabel('Attempt Number', fontweight='bold', fontsize=10)
+        ax2.set_ylabel('Total Score', fontweight='bold', fontsize=10)
+        ax2.set_title('Score Progression Over Time', fontweight='bold', fontsize=12)
+        ax2.axhline(y=200, color='green', linestyle='--', alpha=0.5, label='Perfect')
+        ax2.axhline(y=evaluation.get('avg_score', 0), color='red', linestyle='--', 
+                   alpha=0.5, label=f"Avg: {evaluation.get('avg_score', 0):.1f}")
+        ax2.legend()
+        ax2.grid(True, alpha=0.3)
+        
+        # 3. Status Badge
+        ax3 = fig.add_subplot(gs[0, 3])
+        ax3.axis('off')
+        status = evaluation.get('overall_status', 'Unknown')
+        priority = evaluation.get('risk_level', 'UNKNOWN')
+        
+        # Color code by priority
+        badge_color = {
+            'CRITICAL': '#c0392b',
+            'HIGH': '#e74c3c',
+            'MEDIUM': '#f39c12',
+            'LOW': '#27ae60'
+        }.get(priority, '#95a5a6')
+        
+        ax3.text(0.5, 0.7, status, ha='center', va='center', fontsize=14, 
+                fontweight='bold', transform=ax3.transAxes,
+                bbox=dict(boxstyle='round,pad=0.8', facecolor=badge_color, 
+                         alpha=0.3, edgecolor='black', linewidth=2))
+        ax3.text(0.5, 0.4, f'Risk: {priority}', ha='center', va='center', 
+                fontsize=11, transform=ax3.transAxes)
+        ax3.text(0.5, 0.25, f'Priority: {evaluation.get("priority", "N/A")}', 
+                ha='center', va='center', fontsize=10, transform=ax3.transAxes)
+        
+        # 4. Score Distribution
+        ax4 = fig.add_subplot(gs[1, 0])
+        ax4.hist(user_data['Total Score'], bins=20, color='#3498db', 
+                alpha=0.7, edgecolor='black')
+        ax4.axvline(x=evaluation.get('avg_score', 0), color='red', 
+                   linestyle='--', linewidth=2, label='Average')
+        ax4.set_xlabel('Score', fontweight='bold', fontsize=10)
+        ax4.set_ylabel('Frequency', fontweight='bold', fontsize=10)
+        ax4.set_title('Score Distribution', fontweight='bold', fontsize=12)
+        ax4.legend()
+        ax4.grid(True, alpha=0.3)
+        
+        # 5. Mastery Components
+        ax5 = fig.add_subplot(gs[1, 1])
+        components = {
+            'Consistency': evaluation.get('consistency_score', 0),
+            'Ceiling\nAchievement': evaluation.get('ceiling_achievement', 0),
+            'Retention': evaluation.get('retention_score', 0)
+        }
+        colors_mastery = ['#16a085', '#27ae60', '#2ecc71']
+        bars = ax5.bar(components.keys(), components.values(), 
+                      color=colors_mastery, alpha=0.7, edgecolor='black')
+        ax5.set_ylabel('Score (0-100)', fontweight='bold', fontsize=10)
+        ax5.set_title('Mastery Indicators', fontweight='bold', fontsize=12)
+        ax5.set_ylim(0, 105)
+        ax5.axhline(y=80, color='orange', linestyle='--', alpha=0.5)
+        for bar, val in zip(bars, components.values()):
+            ax5.text(bar.get_x() + bar.get_width()/2, val + 2, 
+                    f'{val:.1f}', ha='center', fontweight='bold', fontsize=9)
+        ax5.grid(True, alpha=0.3, axis='y')
+        
+        # 6. Activity Timeline
+        ax6 = fig.add_subplot(gs[1, 2])
+        user_data_temp = user_data.copy()
+        user_data_temp['date'] = user_data_temp['Timestamp'].dt.date
+        daily_attempts = user_data_temp.groupby('date').size()
+        ax6.bar(range(len(daily_attempts)), daily_attempts.values, 
+               color='#9b59b6', alpha=0.7, edgecolor='black')
+        ax6.set_xlabel('Day', fontweight='bold', fontsize=10)
+        ax6.set_ylabel('Attempts', fontweight='bold', fontsize=10)
+        ax6.set_title('Daily Activity', fontweight='bold', fontsize=12)
+        ax6.grid(True, alpha=0.3, axis='y')
+        
+        # 7. Gaming Signals
+        ax7 = fig.add_subplot(gs[1, 3])
+        signals_detected = evaluation.get('gaming_signals_detected', 0)
+        total_signals = 7
+        
+        # Pie chart
+        colors_pie = ['#e74c3c', '#95a5a6']
+        sizes = [signals_detected, total_signals - signals_detected]
+        labels_pie = [f'Detected\n({signals_detected})', f'Not Detected\n({total_signals - signals_detected})']
+        ax7.pie(sizes, labels=labels_pie, colors=colors_pie, autopct='%1.0f%%',
+               startangle=90, textprops={'fontsize': 10, 'fontweight': 'bold'})
+        ax7.set_title(f'Gaming Signals\n({signals_detected}/7)', 
+                     fontweight='bold', fontsize=12)
+        
+        # 8. Key Stats Summary
+        ax8 = fig.add_subplot(gs[2, :])
+        ax8.axis('off')
+        
+        stats_text = f"""
+{'='*100}
+USER EVALUATION SUMMARY - {ldap_id} ({evaluation.get('username', 'Unknown')})
+{'='*100}
+
+BASIC INFORMATION                          SCORE STATISTICS                    LEARNING METRICS
+────────────────────────────────────────   ─────────────────────────────────   ──────────────────────────────────
+Total Attempts:     {evaluation.get('total_attempts', 0):<20}   Average Score:      {evaluation.get('avg_score', 0):<15.1f}   Learning Score:    {evaluation.get('learning_composite_score', 0):.1f}/100
+Days Active:        {evaluation.get('days_active', 0):<20}   Median Score:       {evaluation.get('median_score', 0):<15.0f}   Assessment:        {evaluation.get('learning_assessment', 'N/A')}
+First Attempt:      {str(evaluation.get('date_first_attempt', 'N/A'))[:10]:<20}   Score Std Dev:      {evaluation.get('score_std_dev', 0):<15.1f}   Mastery Score:     {evaluation.get('mastery_score', 0):.1f}/100
+Last Attempt:       {str(evaluation.get('date_last_attempt', 'N/A'))[:10]:<20}   Perfect Scores:     {evaluation.get('perfect_score_count', 0)} ({evaluation.get('perfect_score_rate', 0):.1f}%){''.ljust(7)}   Efficiency:        {evaluation.get('learning_efficiency', 0):+.2f} pts/attempt
+
+GAMING DETECTION                           LABELS & CLASSIFICATIONS            RECOMMENDATION
+────────────────────────────────────────   ─────────────────────────────────   ──────────────────────────────────
+Gaming Score:       {evaluation.get('gaming_score', 0):<15.1f}/100   Overall Status:     {evaluation.get('overall_status', 'Unknown'):<25}   {evaluation.get('recommendation', 'N/A')}
+Verdict:            {evaluation.get('gaming_verdict', 'N/A'):<25}   Performance:        {evaluation.get('performance_category', 'N/A'):<25}
+Confidence:         {evaluation.get('gaming_confidence', 'N/A'):<25}   Engagement:         {evaluation.get('engagement_level', 'N/A'):<25}
+Signals Detected:   {evaluation.get('gaming_signals_detected', 0)}/7{''.ljust(18)}   Risk Level:         {evaluation.get('risk_level', 'N/A'):<25}
+Is Gaming:          {"YES - FLAGGED" if evaluation.get('is_gaming', False) else "NO":<25}   Consistency:        {evaluation.get('consistency_category', 'N/A'):<25}
+{'='*100}
+"""
+        
+        ax8.text(0.02, 0.95, stats_text, transform=ax8.transAxes, 
+                verticalalignment='top', fontfamily='monospace', fontsize=8,
+                bbox=dict(boxstyle='round', facecolor='lightblue', alpha=0.3))
+        
+        plt.suptitle(f'PromptQuest User Evaluation - {ldap_id}', 
+                    fontsize=16, fontweight='bold', y=0.995)
+        
+        plt.savefig(save_path, dpi=200, bbox_inches='tight')
+        plt.close()
+        
+        return str(save_path)
+    
+    def generate_visualizations(self, results_df: pd.DataFrame = None, 
+                               ldap_ids: list = None,
+                               progress: bool = True) -> dict:
+        """
+        Generate visualizations for specified users or all users.
+        
+        Args:
+            results_df: DataFrame with evaluation results (if already computed)
+            ldap_ids: List of specific users to visualize (None = all users)
+            progress: Show progress messages
+            
+        Returns:
+            Dict mapping ldap_id -> visualization file path
+        """
+        viz_paths = {}
+        
+        # Determine which users to visualize
+        if ldap_ids is None:
+            # Get all users from original data
+            users_to_viz = self.df['LDAP ID'].unique()
+        else:
+            users_to_viz = ldap_ids
+        
+        total = len(users_to_viz)
+        
+        print(f"\n{'='*80}")
+        print(f"GENERATING VISUALIZATIONS FOR {total} USER(S)")
+        print(f"{'='*80}\n")
+        
+        for idx, ldap_id in enumerate(users_to_viz, 1):
+            if progress:
+                print(f"[{idx}/{total}] Generating visualization for {ldap_id}...", end=' ')
+            
+            try:
+                # Get user data
+                user_data = self.df[self.df['LDAP ID'] == ldap_id].copy()
+                
+                if len(user_data) == 0:
+                    if progress:
+                        print("⚠ No data")
+                    continue
+                
+                # Get or compute evaluation
+                if results_df is not None and ldap_id in results_df['ldap_id'].values:
+                    evaluation = results_df[results_df['ldap_id'] == ldap_id].iloc[0].to_dict()
+                else:
+                    evaluation = self.evaluate_single_user(ldap_id)
+                
+                if evaluation is None:
+                    if progress:
+                        print("⚠ Evaluation failed")
+                    continue
+                
+                # Generate visualization
+                viz_path = self.generate_user_visualization(
+                    ldap_id, user_data, evaluation
+                )
+                viz_paths[ldap_id] = viz_path
+                
+                if progress:
+                    print(f"✓ Saved to {Path(viz_path).name}")
+                    
+            except Exception as e:
+                if progress:
+                    print(f"✗ Error: {e}")
+                continue
+        
+        print(f"\n{'='*80}")
+        print(f"VISUALIZATION COMPLETE")
+        print(f"{'='*80}")
+        print(f"✓ Successfully generated: {len(viz_paths)}/{total} visualizations")
+        
+        return viz_paths
+    
     def generate_detailed_report(self, results_df: pd.DataFrame) -> str:
         """Generate a detailed text report."""
         report_lines = []
@@ -544,12 +797,33 @@ def main():
         action='store_true',
         help='Suppress progress messages'
     )
+    parser.add_argument(
+        '--visualize', '-v',
+        action='store_true',
+        help='Generate visualizations for each user (PNG charts)'
+    )
+    parser.add_argument(
+        '--visualize-only',
+        metavar='LDAP_ID',
+        nargs='+',
+        help='Generate visualizations only for specified user(s), skip evaluation'
+    )
     
     args = parser.parse_args()
     
     try:
         # Initialize evaluator
         evaluator = BatchUserEvaluator(args.input, args.output_dir)
+        
+        # Handle visualization-only mode
+        if args.visualize_only:
+            print(f"\nVisualization-only mode for {len(args.visualize_only)} user(s)")
+            viz_paths = evaluator.generate_visualizations(
+                ldap_ids=args.visualize_only,
+                progress=not args.quiet
+            )
+            print(f"\n✓ Generated {len(viz_paths)} visualization(s)")
+            return 0
         
         # Single user or batch evaluation
         if args.user:
@@ -568,12 +842,27 @@ def main():
                 print(f"Gaming Score: {evaluation['gaming_score']:.1f}/100")
                 print(f"Risk Level: {evaluation['risk_level']}")
                 print(f"Recommendation: {evaluation['recommendation']}")
+                
+                # Generate visualization if requested
+                if args.visualize:
+                    user_data = evaluator.df[evaluator.df['LDAP ID'] == args.user]
+                    viz_path = evaluator.generate_user_visualization(
+                        args.user, user_data, evaluation
+                    )
+                    print(f"\n✓ Visualization saved: {viz_path}")
             else:
                 print(f"✗ No data found for user {args.user}")
                 return 1
         else:
             # Batch evaluation
             results_df = evaluator.evaluate_all_users(progress=not args.quiet)
+            
+            # Generate visualizations if requested
+            if args.visualize:
+                viz_paths = evaluator.generate_visualizations(
+                    results_df=results_df,
+                    progress=not args.quiet
+                )
         
         # Export results
         output_file = evaluator.export_results(
@@ -594,6 +883,8 @@ def main():
         print("EVALUATION COMPLETE!")
         print(f"{'='*80}")
         print(f"Results exported to: {output_file}")
+        if args.visualize:
+            print(f"Visualizations saved to: {args.output_dir}")
         
         return 0
     

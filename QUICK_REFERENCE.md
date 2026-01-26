@@ -6,11 +6,17 @@
 # Evaluate all users → Excel
 python batch_evaluation.py -i data.csv -o results.xlsx
 
-# Evaluate single user → Excel
-python batch_evaluation.py -i data.csv -u LDAPID -o user_report.xlsx
+# Evaluate all users → Excel + Visualizations ✨
+python batch_evaluation.py -i data.csv -o results.xlsx --visualize
+
+# Evaluate single user → Excel + Visualization
+python batch_evaluation.py -i data.csv -u LDAPID -o report.xlsx --visualize
 
 # Evaluate all users → CSV
 python batch_evaluation.py -i data.csv -f csv
+
+# Generate visualizations only (skip evaluation)
+python batch_evaluation.py -i data.csv --visualize-only USER1 USER2 USER3
 
 # Silent mode (no progress)
 python batch_evaluation.py -i data.csv -q
@@ -113,18 +119,56 @@ from batch_evaluation import BatchUserEvaluator
 # Initialize
 evaluator = BatchUserEvaluator('data.csv')
 
-# Single user
+# Single user with visualization
 result = evaluator.evaluate_single_user('RBERO02')
-print(result['overall_status'])  # 🚨 FLAGGED - Gaming Detected
-print(result['gaming_score'])     # 80.6
-print(result['recommendation'])   # IMMEDIATE: Suspend account...
+user_data = evaluator.df[evaluator.df['LDAP ID'] == 'RBERO02']
+viz_path = evaluator.generate_user_visualization('RBERO02', user_data, result)
 
-# All users
+# All users with visualizations
 results_df = evaluator.evaluate_all_users()
+viz_paths = evaluator.generate_visualizations(results_df=results_df)
 
 # Export
 evaluator.export_results(results_df, format='xlsx')
 ```
+
+---
+
+## 🎨 **Visualization Features** ✨
+
+### What's Generated
+- **8-panel dashboard per user** (20x12 inches, 200 DPI PNG)
+- Learning/Gaming scores gauge
+- Score progression timeline  
+- Status badge with risk level
+- Score distribution histogram
+- Mastery indicators breakdown
+- Daily activity calendar
+- Gaming signals detection
+- Comprehensive stats table
+
+### Usage
+```bash
+# Generate during evaluation
+python batch_evaluation.py -i data.csv --visualize
+
+# Visualization only (skip evaluation)
+python batch_evaluation.py -i data.csv --visualize-only USER1 USER2
+
+# Output: {LDAP_ID}_visualization.png for each user
+```
+
+### File Output
+```
+outputs/
+├── results.xlsx                    # Excel report
+├── evaluation_report.txt           # Text summary
+├── RBERO02_visualization.png       # User chart 1
+├── JDOE01_visualization.png        # User chart 2
+└── ...
+```
+
+**See `VISUALIZATION_GUIDE.md` for complete details**
 
 ---
 

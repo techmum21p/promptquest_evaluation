@@ -1,0 +1,8 @@
+# Core Dependencies
+pandas>=2.0.0          # Data manipulation (~40 MB)
+numpy>=1.24.0          # Numerical computations (~25 MB)
+scipy>=1.10.0          # Statistical functions (~35 MB)
+openpyxl>=3.1.0        # Excel support (~5 MB)
+matplotlib>=3.7.0      # Visualizations (~40 MB)
+seaborn>=0.12.0        # Statistical plots (~5 MB)
+python-dateutil>=2.8.0 # Date/time handling (~1 MB)
