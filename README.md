@@ -138,7 +138,7 @@ Open the Excel file and check:
 
 ---
 
-## 🔥 **Real Example: RBERO02**
+## 🔥 **Real Example: XXXXXX**
 
 ### The Verdict
 - **Gaming Score:** 80.6/100 (CONFIRMED GAMING)
@@ -317,10 +317,3 @@ Everything is **production-ready** and **tested**:
 - ✅ Scales to thousands of users
 
 **Just run it on your data and start evaluating!**
-
----
-
-**Version:** 1.0  
-**Date:** January 2026  
-**Author:** AI Engineering Team, Philtech Inc.  
-**License:** Proprietary - Philtech Inc.
