@@ -1,0 +1,193 @@
+# PromptQuest Evaluation System - Quick Reference Card
+
+## 🚀 **Quick Start Commands**
+
+```bash
+# Evaluate all users → Excel
+python batch_evaluation.py -i data.csv -o results.xlsx
+
+# Evaluate single user → Excel
+python batch_evaluation.py -i data.csv -u LDAPID -o user_report.xlsx
+
+# Evaluate all users → CSV
+python batch_evaluation.py -i data.csv -f csv
+
+# Silent mode (no progress)
+python batch_evaluation.py -i data.csv -q
+```
+
+---
+
+## 📊 **Key Output Columns**
+
+| Column | What It Means | Good Range | Red Flag |
+|--------|---------------|------------|----------|
+| `learning_composite_score` | Overall learning rate | 60-100 | <30 |
+| `gaming_score` | Cheating probability | 0-29 | 50+ |
+| `overall_status` | Combined assessment | ✓/⭐ | 🚨/⚠️ |
+| `is_gaming` | Flagged for gaming | FALSE | TRUE |
+| `mastery_score` | Skill mastery level | 60-85 | >95 suspicious |
+| `consistency_score` | Score stability | 60-85 | >95 suspicious |
+| `perfect_score_rate` | % of perfect scores | 0-30% | >50% |
+
+---
+
+## 🎯 **Interpretation Guide**
+
+### Learning Composite Score
+- **80-100**: Exceptional Learner ⭐
+- **60-79**: Advanced Learner ✓
+- **40-59**: Moderate Learner →
+- **20-39**: Slow Learner ↓
+- **0-19**: Struggling Learner ⚠️
+
+### Gaming Score
+- **70-100**: CONFIRMED GAMING 🚨 → Ban immediately
+- **50-69**: HIGHLY SUSPICIOUS ⚠️ → Manual review
+- **30-49**: SUSPICIOUS 👁️ → Monitor closely
+- **15-29**: BORDERLINE 📋 → Watch
+- **0-14**: LEGITIMATE ✅ → Normal
+
+### Overall Status Emojis
+- 🚨 **FLAGGED** = Gaming detected
+- ⚠️ **SUSPICIOUS** = High gaming score
+- ⭐ **EXCEPTIONAL** = Top performer (legitimate)
+- ✓ **ADVANCED** = Strong learner
+- → **MODERATE** = Normal progress
+- ↓ **SLOW** = Needs support
+- ⚠️ **STRUGGLING** = Intervention needed
+
+---
+
+## 🚨 **Gaming Detection: The 7 Signals**
+
+| Signal | What It Detects | RBERO02 |
+|--------|----------------|---------|
+| **1. Superhuman Rate** | >20 attempts/hour | ✗ 107/hr |
+| **2. Prompt Spam** | Same prompt >3 times | ✗ 261 times |
+| **3. Unnatural Curve** | Sudden mastery | ✗ +50pts jump |
+| **4. Excessive Consistency** | >95% consistency | ✗ 98.9% |
+| **5. Timing Patterns** | Bot-like timing | ✗ 79.7% off-hours |
+| **6. Score Exploitation** | Farming prompts | ✗ Yes |
+| **7. Statistical Outlier** | >2.5 std devs | ✗ Multiple |
+
+---
+
+## 📁 **Output Files**
+
+### Excel Format (`.xlsx`)
+- **Sheet 1:** User Evaluations (all users, 56 columns)
+- **Sheet 2:** Summary Statistics (aggregate metrics)
+- **Sheet 3:** Flagged Users (gaming detected, sorted by score)
+- **Sheet 4:** Top Performers (legitimate high achievers)
+
+### CSV Format (`.csv`)
+- Single file with all 56 evaluation columns
+
+### Text Report (`.txt`)
+- Human-readable summary
+- Flagged users list
+- Top performers list
+- Support needed list
+
+---
+
+## 🎬 **Action Matrix**
+
+| Status | Priority | Immediate Action |
+|--------|----------|-----------------|
+| 🚨 FLAGGED | CRITICAL | Suspend account, flag submissions, remove from leaderboard |
+| ⚠️ SUSPICIOUS (Gaming 50+) | HIGH | Manual review, temporary rate limit, send warning |
+| ⚠️ SUSPICIOUS (Gaming 30-49) | MEDIUM | Automated monitoring, watch for escalation |
+| ⚠️ STRUGGLING (Learning <20) | MEDIUM | Coaching, additional resources, check-in |
+| ⭐ EXCEPTIONAL | LOW | Recognition, mentorship opportunities |
+| ✓ ADVANCED | LOW | Continue current path, offer challenges |
+
+---
+
+## 💻 **Python API Usage**
+
+```python
+from batch_evaluation import BatchUserEvaluator
+
+# Initialize
+evaluator = BatchUserEvaluator('data.csv')
+
+# Single user
+result = evaluator.evaluate_single_user('RBERO02')
+print(result['overall_status'])  # 🚨 FLAGGED - Gaming Detected
+print(result['gaming_score'])     # 80.6
+print(result['recommendation'])   # IMMEDIATE: Suspend account...
+
+# All users
+results_df = evaluator.evaluate_all_users()
+
+# Export
+evaluator.export_results(results_df, format='xlsx')
+```
+
+---
+
+## 📋 **Checklist: After Running Evaluation**
+
+- [ ] Review "Flagged Users" sheet → Take immediate action
+- [ ] Check "Summary Statistics" → Understand cohort health
+- [ ] Review "Top Performers" → Recognition opportunities
+- [ ] Scan for users with Priority = CRITICAL or HIGH
+- [ ] Look for users with `is_gaming = TRUE`
+- [ ] Identify users with learning score <30 (need support)
+- [ ] Archive report with timestamp
+- [ ] Update tracking dashboard/database
+- [ ] Schedule follow-up for borderline cases
+
+---
+
+## 🔍 **Quick Filters (Excel)**
+
+**Find gamers:**
+```
+Filter: is_gaming = TRUE
+Sort: gaming_score (High to Low)
+```
+
+**Find exceptional learners (not gaming):**
+```
+Filter: is_gaming = FALSE AND learning_composite_score >= 80
+Sort: learning_composite_score (High to Low)
+```
+
+**Find users needing support:**
+```
+Filter: learning_composite_score < 30
+Sort: learning_composite_score (Low to High)
+```
+
+**Find highly engaged but struggling:**
+```
+Filter: total_attempts > 50 AND learning_composite_score < 40
+```
+
+---
+
+## ⚡ **Pro Tips**
+
+1. **Always use Excel format** for rich reporting (multiple sheets, easy filtering)
+2. **Use CSV format** for programmatic analysis or large datasets (>1000 users)
+3. **Run weekly** to catch gaming behavior early
+4. **Archive reports** to track improvement over time
+5. **Cross-reference** gaming flags with manual review before taking action
+6. **Celebrate** top performers publicly (motivation!)
+7. **Support** struggling users proactively (retention!)
+
+---
+
+**Need Help?** See full documentation in `batch_evaluation_guide.md`
+
+**Files:**
+- `batch_evaluation.py` - Main script
+- `learning_metrics.py` - Learning calculations
+- `gaming_detection.py` - Gaming detection
+- `batch_evaluation_guide.md` - Full documentation
+- This card - Quick reference
+
+**Version:** 1.0 | **Date:** January 2026
