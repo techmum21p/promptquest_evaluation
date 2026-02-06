@@ -225,13 +225,77 @@ Filter: total_attempts > 50 AND learning_composite_score < 40
 
 ---
 
+---
+
+## 🤖 **LangGraph Agents (AI-Powered Analysis)**
+
+### Setup
+```bash
+# Install Ollama
+brew install ollama  # macOS
+# OR download from https://ollama.ai
+
+# Pull model and start server
+ollama pull llama3.1
+ollama serve
+```
+
+### Quick Commands
+```bash
+# Run example agents
+python langgraph/example_usage.py
+```
+
+### Python API
+```python
+from langgraph import create_gaming_detection_agent, create_learning_metrics_agent
+
+# Create agents
+gaming_agent = create_gaming_detection_agent(model_name="llama3.1")
+learning_agent = create_learning_metrics_agent(model_name="llama3.1")
+
+# Analyze user
+gaming_result = gaming_agent.run("USER_ID", attempt_data_list)
+learning_result = learning_agent.run("USER_ID", attempt_data_list)
+```
+
+### Agent Data Format
+```python
+attempt_data = [{
+    "ldap_id": "USER001",
+    "username": "testuser",
+    "timestamp": "2026-01-15 10:30:00",
+    "total_score": 85.0,
+    "clarity_score": 20.0,
+    "specificity_score": 25.0,
+    "structure_score": 25.0,
+    "task_alignment_score": 15.0,
+    "scenario_id": "a001",
+    "user_prompt": "Write a short essay",
+    "feedback": "Good",
+    "strengths": "Clear structure",
+    "improvements": "More specific"
+}]
+```
+
+### Available Models (Ollama)
+| Model | Size | Speed | Quality |
+|-------|------|-------|---------|
+| `llama3.1` | 4.7GB | Medium | Best |
+| `llama3.2:3b` | 2GB | Fast | Good |
+| `mistral` | 4.1GB | Fast | Good |
+| `phi3` | 2.2GB | Very Fast | Moderate |
+
+---
+
 **Need Help?** See full documentation in `batch_evaluation_guide.md`
 
 **Files:**
 - `batch_evaluation.py` - Main script
 - `learning_metrics.py` - Learning calculations
 - `gaming_detection.py` - Gaming detection
+- `langgraph/` - AI-powered agents (NEW)
 - `batch_evaluation_guide.md` - Full documentation
 - This card - Quick reference
 
-**Version:** 1.0 | **Date:** January 2026
+**Version:** 1.1 | **Date:** February 2026

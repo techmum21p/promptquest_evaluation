@@ -65,6 +65,96 @@ Open the Excel file and check:
 14. **`RBERO02_Gaming_Behavior_Analysis.docx`** - Professional analysis report
 15. **`gaming_analysis_charts.png`** - Gaming behavior charts
 
+### LangGraph Agent System (NEW)
+16. **`langgraph/`** - AI-powered autonomous agents
+    - `gaming_agent.py` - Gaming detection agent with LLM analysis
+    - `learning_agent.py` - Learning metrics agent with LLM insights
+    - `tools.py` - LangChain tools wrapping core frameworks
+    - `agent_state.py` - Shared state definitions
+    - `example_usage.py` - Demo script
+
+---
+
+## 🤖 **LangGraph Agent System (NEW)**
+
+In addition to the batch evaluation system, this package includes **autonomous AI agents** built with LangGraph that can:
+- Analyze user behavior using local LLMs (Ollama)
+- Generate natural language insights and recommendations
+- Orchestrate multi-step analysis workflows
+
+### Quick Start with Agents
+
+```bash
+# 1. Install Ollama (https://ollama.ai)
+brew install ollama  # macOS
+# OR download from https://ollama.ai for Windows/Linux
+
+# 2. Pull a model
+ollama pull llama3.1
+
+# 3. Start Ollama server
+ollama serve
+
+# 4. Run agents
+python langgraph/example_usage.py
+```
+
+### Using Agents in Python
+
+```python
+from langgraph import create_gaming_detection_agent, create_learning_metrics_agent
+
+# Create agents
+gaming_agent = create_gaming_detection_agent(model_name="llama3.1")
+learning_agent = create_learning_metrics_agent(model_name="llama3.1")
+
+# Analyze user data
+attempt_data = [
+    {
+        "ldap_id": "USER001",
+        "username": "testuser",
+        "timestamp": "2026-01-15 10:30:00",
+        "total_score": 85.0,
+        "clarity_score": 20.0,
+        "specificity_score": 25.0,
+        "structure_score": 25.0,
+        "task_alignment_score": 15.0,
+        "scenario_id": "a001",
+        "user_prompt": "Write a short essay",
+        "feedback": "Good",
+        "strengths": "Clear structure",
+        "improvements": "More specific"
+    }
+]
+
+# Run analysis
+gaming_result = gaming_agent.run("USER001", attempt_data)
+learning_result = learning_agent.run("USER001", attempt_data)
+
+print(gaming_result)
+print(learning_result)
+```
+
+### Agent Architecture
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│                    LangGraph Workflow                        │
+├─────────────────────────────────────────────────────────────┤
+│  ┌─────────────┐    ┌─────────────┐    ┌─────────────┐     │
+│  │  Analyze    │───▶│  Evaluate   │───▶│  Generate   │     │
+│  │  Attempts   │    │  Signals    │    │  Response   │     │
+│  └─────────────┘    └─────────────┘    └─────────────┘     │
+│         │                  │                  │             │
+│         ▼                  ▼                  ▼             │
+│  ┌─────────────┐    ┌─────────────┐    ┌─────────────┐     │
+│  │ Gaming/     │    │   Ollama    │    │   Natural   │     │
+│  │ Learning    │    │    LLM      │    │  Language   │     │
+│  │ Tools       │    │  Analysis   │    │   Report    │     │
+│  └─────────────┘    └─────────────┘    └─────────────┘     │
+└─────────────────────────────────────────────────────────────┘
+```
+
 ---
 
 ## 📊 **Output Columns (56 Total)**

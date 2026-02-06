@@ -149,6 +149,102 @@ docker run -v $(pwd)/data:/data promptquest-eval \
 
 ---
 
+---
+
+## LangGraph Agent Installation (Optional)
+
+The LangGraph agents require **Ollama** for local LLM inference. This is optional - the batch evaluation system works without it.
+
+### Step 1: Install Ollama
+
+**macOS:**
+```bash
+brew install ollama
+```
+
+**Linux:**
+```bash
+curl -fsSL https://ollama.ai/install.sh | sh
+```
+
+**Windows:**
+- Download from https://ollama.ai/download
+
+### Step 2: Pull a Model
+
+```bash
+# Recommended: llama3.1 (best quality)
+ollama pull llama3.1
+
+# Alternative: llama3.2:3b (faster, smaller)
+ollama pull llama3.2:3b
+
+# Alternative: mistral (good balance)
+ollama pull mistral
+```
+
+### Step 3: Start Ollama Server
+
+```bash
+# Start in background
+ollama serve
+
+# Or run model directly (auto-starts server)
+ollama run llama3.1
+```
+
+### Step 4: Verify Installation
+
+```bash
+# Check Ollama is running
+curl http://localhost:11434/api/tags
+
+# Test from Python
+python -c "from langchain_ollama import ChatOllama; print('Ollama ready!')"
+```
+
+### Step 5: Run Agents
+
+```bash
+# Run example
+python langgraph/example_usage.py
+```
+
+### Model Recommendations
+
+| Use Case | Model | Command |
+|----------|-------|---------|
+| Best quality | llama3.1 | `ollama pull llama3.1` |
+| Fast analysis | llama3.2:3b | `ollama pull llama3.2:3b` |
+| Low memory | phi3 | `ollama pull phi3` |
+| Code-focused | codellama | `ollama pull codellama` |
+
+### Troubleshooting Ollama
+
+**"Connection refused" error:**
+```bash
+# Make sure Ollama is running
+ollama serve
+```
+
+**"Model not found" error:**
+```bash
+# Pull the model first
+ollama pull llama3.1
+```
+
+**Slow performance:**
+- Use a smaller model: `llama3.2:3b` or `phi3`
+- Ensure adequate RAM (8GB+ recommended)
+- Close other applications
+
+**GPU acceleration (optional):**
+- Ollama automatically uses GPU if available
+- For NVIDIA: Install CUDA drivers
+- For Apple Silicon: Works automatically
+
+---
+
 ## Dependency Details
 
 ### Core Dependencies (Required)
@@ -164,6 +260,18 @@ docker run -v $(pwd)/data:/data promptquest-eval \
 | **python-dateutil** | ≥2.8.0 | Date/time parsing | ~1 MB |
 
 **Total:** ~150 MB
+
+### LangGraph Agent Dependencies (Optional)
+
+| Package | Version | Purpose | Size |
+|---------|---------|---------|------|
+| **langgraph** | ≥0.2.0 | State machine framework for agents | ~5 MB |
+| **langchain** | ≥0.3.0 | Tool integration and chains | ~20 MB |
+| **langchain-core** | ≥0.3.0 | Core utilities | ~10 MB |
+| **langchain-ollama** | ≥0.2.0 | Ollama LLM integration | ~2 MB |
+| **langchain-anthropic** | ≥0.3.0 | Claude API integration (optional) | ~2 MB |
+
+**Note:** Agents also require **Ollama** installed separately (see above).
 
 ### Optional Dependencies
 
@@ -549,6 +657,6 @@ A: No, runs on CPU only.
 
 ---
 
-**Version:** 1.0  
-**Last Updated:** January 2026  
+**Version:** 1.1
+**Last Updated:** February 2026
 **Tested On:** Python 3.8, 3.9, 3.10, 3.11, 3.12

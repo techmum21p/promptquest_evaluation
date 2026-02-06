@@ -33,7 +33,7 @@ Open the Excel file:
 
 ---
 
-## 📁 **What's Included (20 Files)**
+## 📁 **What's Included (25+ Files)**
 
 ### 🔧 **Core System (Must Have)**
 1. ✅ `batch_evaluation.py` - Main evaluation script
@@ -42,26 +42,33 @@ Open the Excel file:
 4. ✅ `requirements.txt` - Python dependencies
 5. ✅ `user_visualizations.py` - Visualization module
 
+### 🤖 **LangGraph Agents (NEW - AI-Powered)**
+6. ✅ `langgraph/gaming_agent.py` - Gaming detection with LLM insights
+7. ✅ `langgraph/learning_agent.py` - Learning metrics with LLM analysis
+8. ✅ `langgraph/tools.py` - LangChain tool wrappers
+9. ✅ `langgraph/agent_state.py` - Shared state definitions
+10. ✅ `langgraph/example_usage.py` - Demo script
+
 ### 📖 **Documentation (Read These)**
-6. ✅ **`START_HERE.md`** ← YOU ARE HERE
-7. ✅ **`README.md`** - Complete system overview
-8. ✅ **`INSTALLATION_GUIDE.md`** - Step-by-step install
-9. ✅ **`QUICK_REFERENCE.md`** - 2-page cheat sheet
-10. ✅ **`batch_evaluation_guide.md`** - Full usage guide (20+ pages)
-11. ✅ **`VISUALIZATION_GUIDE.md`** - Visualization features
-12. ✅ `learning_metrics_framework.md` - Learning theory
-13. ✅ `gaming_detection_framework.md` - Gaming detection theory
+11. ✅ **`START_HERE.md`** ← YOU ARE HERE
+12. ✅ **`README.md`** - Complete system overview
+13. ✅ **`INSTALLATION_GUIDE.md`** - Step-by-step install + Ollama setup
+14. ✅ **`QUICK_REFERENCE.md`** - 2-page cheat sheet
+15. ✅ **`batch_evaluation_guide.md`** - Full usage guide (20+ pages)
+16. ✅ **`VISUALIZATION_GUIDE.md`** - Visualization features
+17. ✅ `learning_metrics_framework.md` - Learning theory
+18. ✅ `gaming_detection_framework.md` - Gaming detection theory
 
 ### 📊 **Sample Outputs (See What You'll Get)**
-14. ✅ `promptquest_evaluation_sample.xlsx` - Example Excel (4 sheets)
-15. ✅ `evaluation_report.txt` - Example text report
-16. ✅ `RBERO02_visualization.png` - Example user dashboard
-17. ✅ `learning_metrics_visualization.png` - Example metrics chart
-18. ✅ `gaming_detection_visualization.png` - Example gaming evidence
+19. ✅ `promptquest_evaluation_sample.xlsx` - Example Excel (4 sheets)
+20. ✅ `evaluation_report.txt` - Example text report
+21. ✅ `RBERO02_visualization.png` - Example user dashboard
+22. ✅ `learning_metrics_visualization.png` - Example metrics chart
+23. ✅ `gaming_detection_visualization.png` - Example gaming evidence
 
 ### 📦 **Evidence Files (Examples)**
-19. ✅ `RBERO02_Gaming_Behavior_Analysis.docx` - Professional report
-20. ✅ `gaming_detection_evidence_RBERO02.json` - JSON evidence
+24. ✅ `RBERO02_Gaming_Behavior_Analysis.docx` - Professional report
+25. ✅ `gaming_detection_evidence_RBERO02.json` - JSON evidence
 
 ---
 
@@ -143,6 +150,42 @@ python batch_evaluation.py -i data.csv -q
 # Get help
 python batch_evaluation.py --help
 ```
+
+---
+
+## 🤖 **LangGraph Agents (NEW)**
+
+AI-powered autonomous agents that generate natural language insights using local LLMs.
+
+### Quick Setup
+```bash
+# 1. Install Ollama (https://ollama.ai)
+brew install ollama  # macOS
+
+# 2. Pull a model
+ollama pull llama3.1
+
+# 3. Start server
+ollama serve
+
+# 4. Run agents
+python langgraph/example_usage.py
+```
+
+### Python Usage
+```python
+from langgraph import create_gaming_detection_agent, create_learning_metrics_agent
+
+# Create agents
+gaming_agent = create_gaming_detection_agent(model_name="llama3.1")
+learning_agent = create_learning_metrics_agent(model_name="llama3.1")
+
+# Analyze user
+result = gaming_agent.run("USER_ID", attempt_data_list)
+print(result)  # Natural language analysis
+```
+
+See `INSTALLATION_GUIDE.md` for complete Ollama setup and `QUICK_REFERENCE.md` for agent commands.
 
 ---
 
@@ -325,8 +368,8 @@ Combines learning + gaming assessment:
 
 ---
 
-**Version:** 1.0  
-**Last Updated:** January 2026  
+**Version:** 1.1
+**Last Updated:** February 2026
 **Author:** AI Engineering Team, Philtech Inc.
 
 **Ready to evaluate? Let's go!** 🚀

@@ -6,3 +6,12 @@ openpyxl>=3.1.0        # Excel support (~5 MB)
 matplotlib>=3.7.0      # Visualizations (~40 MB)
 seaborn>=0.12.0        # Statistical plots (~5 MB)
 python-dateutil>=2.8.0 # Date/time handling (~1 MB)
+typing-extensions>=4.7.0 # Type hints
+python-dotenv>=1.0.0   # Environment variables
+
+# LangGraph Agent Framework (Optional - for AI-powered analysis)
+langgraph>=0.6.0       # LangGraph state machine framework
+langchain>=0.3.10      # LangChain for tool integration
+langchain-core>=0.3.30 # Core LangChain utilities
+langchain-ollama>=0.3.0 # Ollama integration for local LLMs (use llama3.2:3b)
+langchain-anthropic>=0.3.0 # Anthropic Claude integration (optional)
